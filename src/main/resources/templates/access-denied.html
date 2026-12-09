@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: publicHeader}">
+  </header>
+  <main class="shell auth-shell">
+   <section class="panel auth-panel">
+    <h1>
+     Доступ запрещён
+    </h1>
+    <p>
+     У вашей учётной записи нет прав для просмотра этой страницы.
+    </p>
+    <a class="btn btn-secondary" th:href="@{/land-plots}">
+     На главную
+    </a>
+   </section>
+  </main>
+ </body>
+</html>

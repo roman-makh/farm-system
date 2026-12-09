@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: navigation('about')}">
+  </header>
+  <main class="shell">
+   <div class="page-heading">
+    <h1>
+     Об авторе
+    </h1>
+   </div>
+   <section class="panel content-panel">
+    <dl>
+     <dt>
+      ФИО
+     </dt>
+     <dd>
+      Махновский Роман Витальевич
+     </dd>
+     <dt>
+      Группа
+     </dt>
+     <dd>
+      ТРПО24-1
+     </dd>
+     <dt>
+      Учебное заведение
+     </dt>
+     <dd>
+      Финансовый университет при Правительстве Российской Федерации
+     </dd>
+     <dt>
+      Тема курсовой работы
+     </dt>
+     <dd>
+      «Информационно-справочная система фермерского хозяйства»
+     </dd>
+     <dt>
+      Электронная почта
+     </dt>
+     <dd>
+      <a href="mailto:245200@edu.fa.ru">245200@edu.fa.ru</a>
+     </dd>
+     <dt>
+      Опыт работы с использованными технологиями
+     </dt>
+     <dd>
+      В ходе обучения и выполнения курсовой работы я получил опыт разработки веб-приложений на Java с использованием Spring Boot, Spring Security, Hibernate и PostgreSQL. Освоил создание пользовательских интерфейсов с помощью HTML, CSS и Thymeleaf, проектирование баз данных и тестирование ПО.
+     </dd>
+     <dt>
+      Дата начала разработки
+     </dt>
+     <dd>
+      15.11.2026
+     </dd>
+     <dt>
+      Планируемая дата завершения
+     </dt>
+     <dd>
+      16.12.2026
+     </dd>
+    </dl>
+   </section>
+  </main>
+ </body>
+</html>

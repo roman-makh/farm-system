@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: navigation('users')}">
+  </header>
+  <main class="shell">
+   <div class="page-heading">
+    <h1>
+     Пользователи
+    </h1>
+   </div>
+   <p class="notice" th:if="${message}" th:text="${message}">
+   </p>
+   <p class="error" th:if="${error}" th:text="${error}">
+   </p>
+   <p>
+    Изменённая роль применяется при следующем входе пользователя.
+   </p>
+   <section aria-label="Учётные записи" class="panel table-panel">
+    <div class="table-scroll">
+     <table>
+      <caption class="visually-hidden">
+       Учётные записи
+      </caption>
+      <thead>
+       <tr>
+        <th scope="col">
+         ФИО
+        </th>
+        <th scope="col">
+         Электронная почта
+        </th>
+        <th scope="col">
+         Текущая роль
+        </th>
+        <th scope="col">
+         Изменение роли
+        </th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr th:each="account : ${users}">
+        <td th:text="${account.fullName}">
+        </td>
+        <td th:text="${account.email}">
+        </td>
+        <td th:text="${account.role}">
+        </td>
+        <td>
+         <span th:if="${account.email == currentEmail}">
+          Ваша учётная запись. Изменение своей роли запрещено.
+         </span>
+         <form class="role-form" method="post" th:action="@{/users/{id}/role(id=${account.id})}" th:unless="${account.email == currentEmail}">
+          <div class="field">
+           <label>
+            Новая роль
+            <select name="role" required="">
+             <option th:selected="${account.role.name() == 'USER'}" value="USER">
+              USER
+             </option>
+             <option th:selected="${account.role.name() == 'ADMIN'}" value="ADMIN">
+              ADMIN
+             </option>
+            </select>
+           </label>
+          </div>
+          <button class="btn btn-primary">
+           Сохранить роль
+          </button>
+         </form>
+        </td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+   </section>
+  </main>
+ </body>
+</html>

@@ -1,0 +1,42 @@
+# Local tools and runtime data
+/target/
+/.tools/
+/work/
+/outputs/
+/PROJECT_STATE.md
+/farm-system-design.html
+
+# Credentials and environment files
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Archives, database dumps, logs and temporary files
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.7z
+*.rar
+*.dump
+*.backup
+*.log
+*.pid
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+
+# IDE files
+.idea/
+.vscode/
+*.iml

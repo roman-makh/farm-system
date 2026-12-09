@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: navigation('harvests')}">
+  </header>
+  <main class="shell">
+   <div class="page-heading">
+    <h1>
+     Урожай
+    </h1>
+    <p th:if="${isAdmin}">
+     <a class="btn btn-primary" th:href="@{/harvests/new}">
+      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24">
+       <path d="M12 5v14M5 12h14">
+       </path>
+      </svg>
+      Добавить запись
+     </a>
+    </p>
+   </div>
+   <p class="notice" th:if="${message}" th:text="${message}">
+   </p>
+   <form class="panel filters" method="get" th:action="@{/harvests}" th:object="${filter}">
+    <div class="filter-grid">
+     <div class="field">
+      <label>
+       Название участка или культуры
+       <input maxlength="100" placeholder="Введите название" th:field="*{name}" type="search"/>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Культура
+       <select th:field="*{cropId}">
+        <option value="">
+         Все культуры
+        </option>
+        <option th:each="option : ${crops}" th:text="${option.name}" th:value="${option.id}">
+        </option>
+       </select>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Дата сбора с
+       <input th:field="*{fromDate}" type="date"/>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Дата сбора по
+       <input th:field="*{toDate}" type="date"/>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Сортировка
+       <select th:field="*{sort}">
+        <option value="id">
+         Номер записи
+        </option>
+        <option value="planting.landPlot.name">
+         Земельный участок
+        </option>
+        <option value="planting.crop.name">
+         Культура
+        </option>
+        <option value="planting.plantingDate">
+         Дата посева
+        </option>
+        <option value="harvestDate">
+         Дата сбора
+        </option>
+        <option value="weight">
+         Масса урожая, кг
+        </option>
+       </select>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Порядок
+       <select th:field="*{direction}">
+        <option value="asc">
+         По возрастанию
+        </option>
+        <option value="desc">
+         По убыванию
+        </option>
+       </select>
+      </label>
+     </div>
+    </div>
+    <ul class="error" th:if="${#fields.hasAnyErrors()}">
+     <li th:each="error : ${#fields.allErrors()}" th:text="${error}">
+     </li>
+    </ul>
+    <div class="filter-actions">
+     <a class="btn btn-secondary" th:href="@{/harvests}">
+      Сбросить
+     </a>
+     <button class="btn btn-primary">
+      Применить
+     </button>
+    </div>
+   </form>
+   <section aria-label="Урожай" class="panel table-panel">
+    <div class="table-scroll">
+     <table>
+      <caption class="visually-hidden">
+       Урожай
+      </caption>
+      <thead>
+       <tr>
+        <th scope="col">
+         Земельный участок
+        </th>
+        <th scope="col">
+         Культура
+        </th>
+        <th scope="col">
+         Дата посева
+        </th>
+        <th scope="col">
+         Дата сбора
+        </th>
+        <th scope="col">
+         Масса урожая, кг
+        </th>
+        <th scope="col" th:if="${isAdmin}">
+         Действия
+        </th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr th:each="record : ${records}">
+        <td class="plot-name" th:text="${record.planting.landPlot.name}">
+        </td>
+        <td class="plot-name" th:text="${record.planting.crop.name}">
+        </td>
+        <td class="number" th:text="${record.planting.plantingDate}">
+        </td>
+        <td class="number" th:text="${record.harvestDate}">
+        </td>
+        <td class="number" th:text="${record.weight}">
+        </td>
+        <td th:if="${isAdmin}">
+         <div class="actions">
+          <a class="btn btn-secondary" th:href="@{/harvests/{id}/edit(id=${record.id})}">
+           Редактировать
+          </a>
+          <form method="post" onsubmit="return confirm('Удалить запись?')" th:action="@{/harvests/{id}/delete(id=${record.id})}">
+           <button class="btn btn-danger">
+            Удалить
+           </button>
+          </form>
+         </div>
+        </td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+   </section>
+   <p class="empty-state" th:if="${#lists.isEmpty(records)}">
+    Записи не найдены.
+   </p>
+  </main>
+ </body>
+</html>

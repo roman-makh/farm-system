@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: navigation('statistics')}">
+  </header>
+  <main class="shell">
+   <div class="page-heading">
+    <h1>
+     Статистика
+    </h1>
+   </div>
+   <section class="panel content-panel">
+    <dl>
+     <dt>
+      Зарегистрированных пользователей
+     </dt>
+     <dd th:text="${statistics.userCount}">
+     </dd>
+     <dt>
+      Земельных участков
+     </dt>
+     <dd th:text="${statistics.landPlotCount}">
+     </dd>
+     <dt>
+      Общая площадь участков, га
+     </dt>
+     <dd th:text="${#numbers.formatDecimal(statistics.totalArea, 1, 2, 'COMMA')}">
+     </dd>
+     <dt>
+      Общая масса урожая, кг
+     </dt>
+     <dd th:text="${#numbers.formatDecimal(statistics.totalWeight, 1, 2, 'COMMA')}">
+     </dd>
+    </dl>
+   </section>
+  </main>
+ </body>
+</html>

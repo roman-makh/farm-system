@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: navigation('')}">
+  </header>
+  <main class="shell">
+   <div class="page-heading">
+    <h1>
+     Не удалось открыть запись
+    </h1>
+   </div>
+   <section class="panel content-panel">
+    <p class="error" th:text="${message}">
+    </p>
+   </section>
+  </main>
+ </body>
+</html>

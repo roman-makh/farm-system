@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: navigation('land-plots')}">
+  </header>
+  <main class="shell">
+   <div class="page-heading">
+    <h1>
+     Земельные участки
+    </h1>
+    <p th:if="${isAdmin}">
+     <a class="btn btn-primary" th:href="@{/land-plots/new}">
+      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24">
+       <path d="M12 5v14M5 12h14">
+       </path>
+      </svg>
+      Добавить запись
+     </a>
+    </p>
+   </div>
+   <p class="notice" th:if="${message}" th:text="${message}">
+   </p>
+   <form class="panel filters" method="get" th:action="@{/land-plots}" th:object="${filter}">
+    <div class="filter-grid">
+     <div class="field">
+      <label>
+       Поиск по названию
+       <input maxlength="100" placeholder="Введите название" th:field="*{name}" type="search"/>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Статус
+       <select th:field="*{status}">
+        <option value="">
+         Все статусы
+        </option>
+        <option value="свободен">
+         свободен
+        </option>
+        <option value="используется">
+         используется
+        </option>
+       </select>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Сортировка
+       <select th:field="*{sort}">
+        <option value="name">
+         Название
+        </option>
+        <option value="area">
+         Площадь, га
+        </option>
+        <option value="location">
+         Расположение
+        </option>
+        <option value="status">
+         Статус
+        </option>
+       </select>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Площадь от, га
+       <input min="0.01" placeholder="От" step="0.01" th:field="*{minArea}" type="number"/>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Площадь до, га
+       <input min="0.01" placeholder="До" step="0.01" th:field="*{maxArea}" type="number"/>
+      </label>
+     </div>
+     <div class="field">
+      <label>
+       Порядок
+       <select th:field="*{direction}">
+        <option value="asc">
+         По возрастанию
+        </option>
+        <option value="desc">
+         По убыванию
+        </option>
+       </select>
+      </label>
+     </div>
+    </div>
+    <ul class="error" th:if="${#fields.hasAnyErrors()}">
+     <li th:each="error : ${#fields.allErrors()}" th:text="${error}">
+     </li>
+    </ul>
+    <div class="filter-actions">
+     <a class="btn btn-secondary" th:href="@{/land-plots}">
+      Сбросить
+     </a>
+     <button class="btn btn-primary">
+      Применить
+     </button>
+    </div>
+   </form>
+   <section aria-label="Земельные участки" class="panel table-panel">
+    <div class="table-scroll">
+     <table>
+      <caption class="visually-hidden">
+       Земельные участки
+      </caption>
+      <thead>
+       <tr>
+        <th scope="col">
+         Название
+        </th>
+        <th scope="col">
+         Площадь, га
+        </th>
+        <th scope="col">
+         Расположение
+        </th>
+        <th scope="col">
+         Статус
+        </th>
+        <th scope="col" th:if="${isAdmin}">
+         Действия
+        </th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr th:each="record : ${records}">
+        <td class="plot-name" th:text="${record.name}">
+        </td>
+        <td class="number" th:text="${record.area}">
+        </td>
+        <td th:text="${record.location}">
+        </td>
+        <td>
+         <span class="status" th:classappend="${record.status == 'свободен' ? 'status-free' : ''}" th:text="${record.status}">
+         </span>
+        </td>
+        <td th:if="${isAdmin}">
+         <div class="actions">
+          <a class="btn btn-secondary" th:href="@{/land-plots/{id}/edit(id=${record.id})}">
+           Редактировать
+          </a>
+          <form method="post" onsubmit="return confirm('Удалить запись?')" th:action="@{/land-plots/{id}/delete(id=${record.id})}">
+           <button class="btn btn-danger">
+            Удалить
+           </button>
+          </form>
+         </div>
+        </td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+   </section>
+   <p class="empty-state" th:if="${#lists.isEmpty(records)}">
+    Записи не найдены.
+   </p>
+  </main>
+ </body>
+</html>

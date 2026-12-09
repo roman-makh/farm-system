@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: publicHeader}">
+  </header>
+  <main class="shell auth-shell">
+   <section class="panel auth-panel">
+    <h1>
+     Вход в систему
+    </h1>
+    <p>
+     Информационно-справочная система
+    </p>
+    <p class="error" th:if="${param.error}">
+     Неверная почта или пароль.
+    </p>
+    <p class="notice" th:if="${param.logout}">
+     Вы вышли из системы.
+    </p>
+    <p class="notice" th:if="${param.registered}">
+     Регистрация завершена. Войдите в систему.
+    </p>
+    <form method="post" th:action="@{/login}">
+     <div class="field">
+      <label for="email">
+       Электронная почта
+      </label>
+      <input autocomplete="username" id="email" maxlength="255" name="email" required="" type="email"/>
+     </div>
+     <div class="field">
+      <label for="password">
+       Пароль
+      </label>
+      <input autocomplete="current-password" id="password" name="password" required="" type="password"/>
+     </div>
+     <button class="btn btn-primary">
+      Войти
+     </button>
+    </form>
+    <p>
+     Нет учётной записи?
+     <a class="btn btn-secondary" th:href="@{/register}">
+      Зарегистрироваться
+     </a>
+    </p>
+   </section>
+  </main>
+ </body>
+</html>

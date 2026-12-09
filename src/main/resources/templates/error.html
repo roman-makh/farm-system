@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Ошибка | Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: publicHeader}">
+  </header>
+  <main class="shell auth-shell">
+   <section class="panel auth-panel">
+    <h1 th:text="${status == 404 ? 'Страница не найдена' : status == 403 ? 'Доступ запрещён' : status == 400 ? 'Некорректный запрос' : 'Не удалось выполнить запрос'}">
+    </h1>
+    <p th:text="${status == 404 ? 'Проверьте адрес страницы или вернитесь к разделам приложения.' : status == 403 ? 'У вас нет прав на это действие. Обновите страницу и повторите разрешённую операцию.' : status == 400 ? 'Проверьте введённые данные и параметры запроса.' : 'Повторите попытку позже.'}">
+    </p>
+    <p>
+     <a class="btn btn-secondary" th:href="@{/land-plots}">
+      К разделам приложения
+     </a>
+    </p>
+    <p>
+     <a class="btn btn-secondary" th:href="@{/login}">
+      На страницу входа
+     </a>
+    </p>
+   </section>
+  </main>
+ </body>
+</html>

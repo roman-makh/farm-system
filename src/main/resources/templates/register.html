@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: publicHeader}">
+  </header>
+  <main class="shell auth-shell">
+   <section class="panel auth-panel">
+    <h1>
+     Регистрация
+    </h1>
+    <form method="post" th:action="@{/register}" th:object="${registration}">
+     <div class="field">
+      <label for="fullName">
+       ФИО
+      </label>
+      <input autocomplete="name" id="fullName" maxlength="150" required="" th:field="*{fullName}"/>
+      <p class="error" th:errors="*{fullName}">
+      </p>
+     </div>
+     <div class="field">
+      <label for="email">
+       Электронная почта
+      </label>
+      <input autocomplete="email" id="email" maxlength="255" required="" th:field="*{email}" type="email"/>
+      <p class="error" th:errors="*{email}">
+      </p>
+     </div>
+     <div class="field">
+      <label for="password">
+       Пароль
+      </label>
+      <input aria-describedby="password-help" autocomplete="new-password" id="password" maxlength="72" minlength="8" name="password" required="" type="password"/>
+      <p class="field-help" id="password-help">
+       От 8 символов, не более 72 байт UTF-8.
+      </p>
+      <p class="error" th:errors="*{password}">
+      </p>
+      <p class="error" th:errors="*{passwordWithinBcryptLimit}">
+      </p>
+     </div>
+     <button class="btn btn-primary">
+      Зарегистрироваться
+     </button>
+    </form>
+    <p>
+     Есть учётная запись?
+     <a class="btn btn-secondary" th:href="@{/login}">
+      Войти
+     </a>
+    </p>
+   </section>
+  </main>
+ </body>
+</html>

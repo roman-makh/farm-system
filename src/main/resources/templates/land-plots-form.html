@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Фермерское хозяйство
+  </title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+ </head>
+ <body>
+  <header th:replace="~{fragments :: navigation('land-plots')}">
+  </header>
+  <main class="shell">
+   <div class="page-heading">
+    <h1 th:text="${recordId == null ? 'Добавление записи' : 'Редактирование записи'}">
+    </h1>
+   </div>
+   <section class="panel form-panel">
+    <form method="post" th:action="${recordId == null} ? @{/land-plots} : @{/land-plots/{id}(id=${recordId})}" th:object="${record}">
+     <div class="field">
+      <label>
+       Название
+       <input maxlength="100" required="" th:field="*{name}"/>
+      </label>
+      <p class="error" th:errors="*{name}">
+      </p>
+     </div>
+     <div class="field">
+      <label>
+       Площадь, га
+       <input max="99999999.99" min="0.01" required="" step="0.01" th:field="*{area}" type="number"/>
+      </label>
+      <p class="error" th:errors="*{area}">
+      </p>
+     </div>
+     <div class="field">
+      <label>
+       Расположение
+       <input maxlength="255" required="" th:field="*{location}"/>
+      </label>
+      <p class="error" th:errors="*{location}">
+      </p>
+     </div>
+     <div class="field">
+      <label>
+       Статус
+       <select required="" th:field="*{status}">
+        <option value="">
+         Выберите статус
+        </option>
+        <option value="свободен">
+         свободен
+        </option>
+        <option value="используется">
+         используется
+        </option>
+       </select>
+      </label>
+      <p class="error" th:errors="*{status}">
+      </p>
+     </div>
+     <div class="form-actions">
+      <button class="btn btn-primary">
+       Сохранить
+      </button>
+      <a class="btn btn-secondary" th:href="@{/land-plots}">
+       Отмена
+      </a>
+     </div>
+    </form>
+   </section>
+  </main>
+ </body>
+</html>
