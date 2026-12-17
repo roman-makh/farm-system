@@ -1,46 +1,66 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <title>
-   Фермерское хозяйство
-  </title>
-  <link rel="stylesheet" th:href="@{/css/style.css}"/>
- </head>
- <body>
-  <header th:replace="~{fragments :: navigation('statistics')}">
-  </header>
-  <main class="shell">
-   <div class="page-heading">
-    <h1>
-     Статистика
-    </h1>
-   </div>
-   <section class="panel content-panel">
-    <dl>
-     <dt>
-      Зарегистрированных пользователей
-     </dt>
-     <dd th:text="${statistics.userCount}">
-     </dd>
-     <dt>
-      Земельных участков
-     </dt>
-     <dd th:text="${statistics.landPlotCount}">
-     </dd>
-     <dt>
-      Общая площадь участков, га
-     </dt>
-     <dd th:text="${#numbers.formatDecimal(statistics.totalArea, 1, 2, 'COMMA')}">
-     </dd>
-     <dt>
-      Общая масса урожая, кг
-     </dt>
-     <dd th:text="${#numbers.formatDecimal(statistics.totalWeight, 1, 2, 'COMMA')}">
-     </dd>
-    </dl>
+<head>
+ <meta charset="utf-8"/>
+ <meta content="width=device-width, initial-scale=1" name="viewport"/>
+ <title>Статистика | Фермерское хозяйство</title>
+ <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+ <header th:replace="~{fragments :: navigation('statistics')}"></header>
+ <main class="shell statistics-page">
+  <div class="page-heading"><h1>Статистика</h1></div>
+  <section class="statistics-metrics" aria-label="Основные показатели">
+   <dl class="panel statistics-metric"><dt>Зарегистрированных пользователей</dt><dd th:text="${statistics.userCount}"></dd></dl>
+   <dl class="panel statistics-metric"><dt>Земельных участков</dt><dd th:text="${statistics.landPlotCount}"></dd></dl>
+   <dl class="panel statistics-metric"><dt>Общая площадь участков, га</dt><dd th:text="${#numbers.formatDecimal(statistics.totalArea, 1, 2, 'COMMA')}"></dd></dl>
+   <dl class="panel statistics-metric"><dt>Общая масса урожая, кг</dt><dd th:text="${#numbers.formatDecimal(statistics.totalWeight, 1, 2, 'COMMA')}"></dd></dl>
+  </section>
+  <div class="statistics-charts">
+   <section class="panel statistics-chart statistics-areas" aria-labelledby="areas-title">
+    <h2 id="areas-title">Площадь участков</h2><p class="statistics-unit">Гектары</p>
+    <p class="empty-state" th:if="${#lists.isEmpty(statistics.plotAreas)}">Нет данных об участках.</p>
+    <div class="statistics-area-row" th:each="plot : ${statistics.plotAreas}">
+     <span class="statistics-label" th:text="${plot.name}"></span>
+     <svg class="statistics-area-bar" viewBox="0 0 100 12" preserveAspectRatio="none" role="img" th:attr="aria-label=${plot.name + ': ' + #numbers.formatDecimal(plot.area, 1, 2, 'COMMA') + ' га'}">
+      <rect width="100" height="12" rx="1" class="statistics-track"/>
+      <rect th:attr="width=${plot.width}" height="12" rx="1" class="statistics-fill"/>
+     </svg>
+     <span class="number" th:text="${#numbers.formatDecimal(plot.area, 1, 2, 'COMMA')}"></span>
+    </div>
    </section>
-  </main>
- </body>
+   <section class="panel statistics-chart" aria-labelledby="harvest-title">
+    <h2 id="harvest-title">Урожай по культурам</h2><p class="statistics-unit">Килограммы</p>
+    <p class="empty-state" th:if="${#lists.isEmpty(statistics.cropHarvests)}">Нет данных об урожае.</p>
+    <div class="statistics-columns" th:unless="${#lists.isEmpty(statistics.cropHarvests)}">
+     <div class="statistics-column" th:each="crop : ${statistics.cropHarvests}">
+      <span class="number" th:text="${#numbers.formatDecimal(crop.weight, 1, 2, 'COMMA')}"></span>
+      <svg viewBox="0 0 80 190" preserveAspectRatio="none" role="img" th:attr="aria-label=${crop.name + ': ' + #numbers.formatDecimal(crop.weight, 1, 2, 'COMMA') + ' кг'}">
+       <line x1="0" y1="189" x2="80" y2="189" class="statistics-axis"/>
+       <rect x="16" width="48" rx="3" class="statistics-fill" th:attr="y=${189 - crop.height},height=${crop.height}"/>
+      </svg>
+      <span class="statistics-label" th:text="${crop.name}"></span>
+     </div>
+    </div>
+   </section>
+   <section class="panel statistics-chart" aria-labelledby="statuses-title">
+    <h2 id="statuses-title">Участки по статусам</h2><p class="statistics-unit">Количество участков</p>
+    <p class="empty-state" th:if="${statistics.landPlotCount == 0}">Нет данных об участках.</p>
+    <div class="statistics-statuses" th:if="${statistics.landPlotCount > 0}">
+     <svg class="statistics-donut" viewBox="0 0 200 200" role="img" aria-label="Распределение участков по статусам">
+      <circle cx="100" cy="100" r="70" class="statistics-ring"/>
+      <circle th:each="status, loop : ${statistics.plotStatuses}" th:if="${status.count > 0}" cx="100" cy="100" r="70" pathLength="100" transform="rotate(-90 100 100)" class="statistics-slice" th:classappend="${loop.index == 1 ? 'statistics-slice-used' : ''}" th:attr="stroke-dasharray=${status.percentage + ' ' + (100 - status.percentage)},stroke-dashoffset=${status.offset}">
+       <title th:text="${status.name + ': ' + status.count}"></title>
+      </circle>
+      <text x="100" y="98" text-anchor="middle" class="statistics-donut-count" th:text="${statistics.landPlotCount}"></text>
+      <text x="100" y="120" text-anchor="middle" class="statistics-donut-label">участков</text>
+     </svg>
+     <ul class="statistics-legend">
+      <li th:each="status, loop : ${statistics.plotStatuses}"><span class="statistics-dot" th:classappend="${loop.index == 1 ? 'statistics-dot-used' : ''}"></span><span th:text="${status.name}"></span><strong th:text="${status.count}"></strong></li>
+     </ul>
+    </div>
+   </section>
+  </div>
+ </main>
+</body>
 </html>

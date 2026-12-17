@@ -62,7 +62,13 @@ class CompletionIntegrationTest {
         var result = statistics.getStatistics();
         assertThat(result.userCount()).isEqualTo(originalUsers + 1); assertThat(result.landPlotCount()).isEqualTo(2);
         assertThat(result.totalArea()).isEqualByComparingTo("30.75"); assertThat(result.totalWeight()).isEqualByComparingTo("300.35");
-        mvc.perform(get("/statistics")).andExpect(status().isOk()).andExpect(content().string(containsString("30,75"))).andExpect(content().string(containsString("300,35")));
+        assertThat(result.plotAreas()).extracting(StatisticsService.AreaBar::name).containsExactly("Статистика Б", "Статистика А");
+        assertThat(result.plotAreas()).extracting(StatisticsService.AreaBar::width).containsExactly(100.0, 50.0);
+        assertThat(result.cropHarvests()).hasSize(1);
+        assertThat(result.cropHarvests().getFirst().weight()).isEqualByComparingTo("300.35");
+        assertThat(result.cropHarvests().getFirst().height()).isEqualTo(180.0);
+        assertThat(result.plotStatuses()).extracting(StatisticsService.StatusSlice::percentage).containsExactly(50.0, 50.0);
+        mvc.perform(get("/statistics")).andExpect(status().isOk()).andExpect(content().string(containsString("Площадь участков"))).andExpect(content().string(containsString("Урожай по культурам"))).andExpect(content().string(containsString("Участки по статусам"))).andExpect(content().string(containsString("30,75"))).andExpect(content().string(containsString("300,35")));
     }
 
     @Test @WithMockUser(roles = "ADMIN")
@@ -71,7 +77,30 @@ class CompletionIntegrationTest {
         var result = statistics.getStatistics();
         assertThat(result.userCount()).isZero(); assertThat(result.landPlotCount()).isZero();
         assertThat(result.totalArea()).isEqualByComparingTo(BigDecimal.ZERO); assertThat(result.totalWeight()).isEqualByComparingTo(BigDecimal.ZERO);
-        mvc.perform(get("/statistics")).andExpect(status().isOk()).andExpect(content().string(containsString("0,00")));
+        assertThat(result.plotAreas()).isEmpty(); assertThat(result.cropHarvests()).isEmpty();
+        assertThat(result.plotStatuses()).extracting(StatisticsService.StatusSlice::percentage).containsOnly(0.0);
+        mvc.perform(get("/statistics")).andExpect(status().isOk()).andExpect(content().string(containsString("0,00")))
+                .andExpect(content().string(containsString("Нет данных об участках.")))
+                .andExpect(content().string(containsString("Нет данных об урожае.")))
+                .andExpect(content().string(not(containsString("NaN"))));
+    }
+
+    @Test @WithMockUser(roles = "USER")
+    void statisticsGroupsByCropIdentityAndHandlesSingleStatus() throws Exception {
+        clearDomain();
+        var plot = new LandPlot(); plot.setName("Поле"); plot.setArea(new BigDecimal("0.01")); plot.setLocation("Место"); plot.setStatus("используется"); plots.saveAndFlush(plot);
+        for (String weight : new String[]{"10.00", "20.00"}) {
+            var crop = new Crop(); crop.setName("Культура <script>"); crop.setType("Тип"); crops.saveAndFlush(crop);
+            var planting = new Planting(); planting.setLandPlot(plot); planting.setCrop(crop); planting.setPlantingDate(LocalDate.parse("2026-04-01")); plantings.saveAndFlush(planting);
+            var harvest = new Harvest(); harvest.setPlanting(planting); harvest.setHarvestDate(LocalDate.parse("2026-08-01")); harvest.setWeight(new BigDecimal(weight)); harvests.saveAndFlush(harvest);
+        }
+        var result = statistics.getStatistics();
+        assertThat(result.cropHarvests()).extracting(StatisticsService.HarvestBar::weight).containsExactly(new BigDecimal("20.00"), new BigDecimal("10.00"));
+        assertThat(result.cropHarvests()).extracting(StatisticsService.HarvestBar::height).containsExactly(180.0, 90.0);
+        assertThat(result.plotStatuses()).extracting(StatisticsService.StatusSlice::percentage).containsExactly(0.0, 100.0);
+        mvc.perform(get("/statistics")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Культура &lt;script&gt;")))
+                .andExpect(content().string(not(containsString("Культура <script>"))));
     }
 
     @Test void roleChangesApplyAtNextAuthentication() throws Exception {

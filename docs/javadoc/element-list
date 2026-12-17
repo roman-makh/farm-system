@@ -1,0 +1,6 @@
+com.farm
+com.farm.config
+com.farm.controller
+com.farm.model
+com.farm.repository
+com.farm.service
